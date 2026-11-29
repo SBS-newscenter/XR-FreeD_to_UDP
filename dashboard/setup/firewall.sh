@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # dashboard/setup/firewall.sh
-# Inbound rules the dashboard needs (idempotent). Linux port of firewall.ps1.
+# Inbound rules the dashboard needs (idempotent).
 # Acts ONLY if ufw is installed AND active; on a default server with no firewall,
 # inbound is already open and this is a harmless no-op. Port-based = program-agnostic.
 #   UDP 50999 = diag broadcast (device -> PCs)  ;  TCP 10000 = dashboard browser access

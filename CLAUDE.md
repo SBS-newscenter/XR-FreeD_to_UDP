@@ -29,15 +29,16 @@ over. Beside this file a session reads:
   decisions as `D` numbers, a plan's tasks with no code, and a measurement
   dated when taken, with its conditions (chun-harness
   `doc/documents-and-citations.md`).
-  The design in force is `doc/2026-06-16-xrfd-dashboard-svelte-migration-design.md`;
+  The designs in force are `doc/2026-11-27-dashboard-rust-port-design.md`
+  for the backend and `doc/2026-06-16-xrfd-dashboard-svelte-migration-design.md`
+  for the page and the firewall;
   the three `-plan.md` files are the records of how the dashboard, the
   multi-device view and the device identity were built.
 - **What was done** is `main`'s history and the issues and pull requests;
   nothing else records it.
 - **Currently live here, walked through as they come up** (workspace
   `CLAUDE.md`): the firmware: the Arduino `setup` and `loop`, PlatformIO's
-  build, what the board keeps in flash; Python: the package and `uv`'s
-  lockfile, type hints, `pytest` fixtures, and what each ruff finding guards;
+  build, what the board keeps in flash;
   the web client: `npm` scripts and the build, the DOM and `fetch`, the page's
   state; bash: `set -euo pipefail`, quoting and arrays, `trap`, and what each
   shellcheck finding guards; Rust: ownership and borrowing, `Option` and
@@ -57,14 +58,12 @@ route around them.
 1. **`shellcheck` passes with no warning and `shfmt -i 2 -ci` changes nothing on every script**, in the check every change takes before it merges. No session runs the check to verify a change, and a hand run only diagnoses one (the `gates` skill).
 2. **A shellcheck directive is placed at the narrowest scope, with its reason written beside it**, never file-wide.
 3. **A behaviour of a script is pinned by a test** that the check runs, written with the change that adds the behaviour.
-4. **`ruff format` changes nothing and `ruff check` passes** in the check every change takes before it merges, on the environment `uv.lock` pins. No session runs the check to verify a change, and a hand run only diagnoses one (the `gates` skill).
-5. **A rule is relaxed on the one line, with its reason beside it** (`# noqa: <code>`), never for the whole tree.
-6. **A behaviour is pinned by a test `pytest` runs**, written with the change that adds the behaviour.
-7. **`npm ci` and `npm run build` are clean** in the check every change takes before it merges.
-8. **A change to the page is tried in a browser before it merges**, and the pull request says so.
-9. **`package-lock.json` moves only with a dependency change** that names its reason.
-10. **`cargo fmt --check` changes nothing, `cargo clippy` passes with warnings denied and `cargo test` passes** in the check every change takes before it merges, on the versions `Cargo.lock` pins.
-11. **A clippy lint is allowed on the one item, with its reason beside it** (`#[allow(clippy::<lint>)]`), never for the crate.
+4. **`npm ci` and `npm run build` are clean** in the check every change takes before it merges.
+5. **A change to the page is tried in a browser before it merges**, and the pull request says so.
+6. **`package-lock.json` moves only with a dependency change** that names its reason.
+7. **`cargo fmt --check` changes nothing, `cargo clippy` passes with warnings denied and `cargo test` passes** in the check every change takes before it merges, on the versions `Cargo.lock` pins.
+8. **A clippy lint is allowed on the one item, with its reason beside it** (`#[allow(clippy::<lint>)]`), never for the crate.
+9. **A behaviour of the server is pinned by a test `cargo test` runs**, written with the change that adds the behaviour.
 
 ## Git
 
@@ -164,9 +163,8 @@ route around them.
   `templates/settings.local.example.json`).
 - **Each worktree builds where its part builds**: `pio test -e native` and
   `pio run` in the worktree (`uv tool install platformio` put `pio` on this
-  box), `cargo test` under `dashboard/server/`, `uv run pytest -q` under
-  `dashboard/`, `npm run build` under `dashboard/frontend/`; the check on
-  the pull request is the verdict.
+  box), `cargo test` under `dashboard/server/`, `npm run build` under
+  `dashboard/frontend/`; the check on the pull request is the verdict.
 - **The boards** are Arduino UNO R4 WiFi units in the studio, on the
   devices' LAN, each reading a camera's FreeD stream over RS-422 and sending
   UDP. **They are on air.** A build goes to a board only by the operator's
@@ -184,8 +182,8 @@ route around them.
 - **The deploy of the dashboard is server-manager's update** (`u`) on ts5,
   on the operator's word; the deploy stages are not written, and the
   `deploy` skill is the shape they take when they are. The Windows scripts
-  under `tools/` and `dashboard/setup/*.ps1` are the fallback and are tried
-  on a Windows PC by the operator.
+  under `tools/` are the operator's aids and are tried on a Windows PC by
+  the operator.
 - The MAC address convention of the UNO R4 WiFi boards (derived from the
   RA UID, a prefix per device family) is the design's; the archived
   registry note that measured it is

@@ -10,7 +10,6 @@
 #
 # Gates, in order, the cheap ones first:
 #   lint, format, exec-bits, hooks   the scripts and the hook cases
-#   dashboard    dashboard/: uv sync --frozen, ruff format and check, pytest
 #   frontend     dashboard/frontend/: npm ci, npm run build
 #   server       dashboard/server/: cargo fmt --check, clippy with warnings
 #                denied, cargo test, each on the versions Cargo.lock pins
@@ -41,9 +40,6 @@ python3 scripts/check-script-exec-bits.py
 
 echo "hooks"
 python3 scripts/check-hooks.py
-
-echo "dashboard"
-(cd dashboard && uv sync --frozen --quiet && uv run --quiet ruff format --check . && uv run --quiet ruff check . && uv run --quiet pytest -q)
 
 echo "frontend"
 (cd dashboard/frontend && npm ci --silent && npm run build --silent)

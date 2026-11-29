@@ -26,10 +26,9 @@ ts5-server, /opt/xr-freed-to-udp                 browsers on the office LAN
 | `src/`, `include/`, `lib/` | the firmware; `include/` the pure logic | the UNO R4 WiFi | PlatformIO, `renesas-ra`, Ethernet 2.0.2 |
 | `test/` | the native unit tests (`unity`) | the host, the runner | `include/` |
 | `platformio.ini` | the board, debug and native environments | — | — |
-| `dashboard/backend/` | the Python backend the binary replaces: a reference beside it, and what the Windows scripts start | by hand (the Windows PC as fallback) | flask, waitress |
 | `dashboard/server/` | the backend: the binary `xrfd-dashboard`, the bridge and the page's server, its tests in each module | ts5-server | chrono, serde, signal-hook, socket2, tiny_http |
 | `dashboard/frontend/` | the Svelte page, built to `dist/`, which the binary serves | the build step | svelte, vite |
-| `dashboard/setup/` | `run.sh`, `install.sh`, `firewall.sh`, the unit; the `.ps1` fallbacks | ts5-server (the Windows PC as fallback) | uv, npm |
+| `dashboard/setup/` | `run.sh`, `install.sh`, `firewall.sh`, the unit | ts5-server | cargo, npm |
 | `tools/` | operator aids: control, monitor, send, firewall, in `.sh`, `.bat`, `.ps1` | the operator's PC | — |
 | `Example/` | the FreeD sample scripts | — | — |
 | `server.toml`, `MANUAL.md`, `README.md` | the server-manager manifest, the manual, the design notes | — | — |
