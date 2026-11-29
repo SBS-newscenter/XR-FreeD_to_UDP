@@ -122,6 +122,8 @@ fn command(app: &App, body: &[u8], now: f64) -> Reply {
     app.hub
         .state()
         .add_log(Kind::Cmd, format!("{cmd}  ->  {shown}"), now);
+    // An open page shows the line now, not with the device's next status line.
+    app.hub.publish(now);
     if cmd.starts_with("target ") {
         // The command changed a target: show what the device now holds.
         refresh_targets(&app.hub, &app.ask, now);
@@ -436,6 +438,18 @@ mod tests {
         assert_eq!(request(&app, "POST", "/api/cmd", b"{}").status, 400);
         assert_eq!(request(&app, "POST", "/api/cmd", b"not json").status, 400);
         assert!(sent.lock().unwrap().is_empty());
+    }
+
+    #[test]
+    fn a_command_reaches_open_pages_at_once() {
+        // Red when `command` does not publish: the log line of a command that
+        // is not a target's would wait for the device's next status line.
+        let (app, _) = app(Some("OK rebooting"), PathBuf::new());
+        heard(&app, "10.10.204.123");
+        let receiver = app.hub.subscribe().unwrap();
+        request(&app, "POST", "/api/cmd", br#"{"cmd": "reboot"}"#);
+        let pushed: Value = serde_json::from_str(&receiver.try_recv().unwrap()).unwrap();
+        assert_eq!(pushed["log"][0]["m"], "reboot  ->  OK rebooting");
     }
 
     #[test]
