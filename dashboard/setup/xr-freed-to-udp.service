@@ -1,5 +1,5 @@
 # dashboard/setup/xr-freed-to-udp.service
-# systemd unit for the XR FreeD->UDP dashboard (Flask+waitress + Svelte).
+# systemd unit for the XR FreeD->UDP dashboard (Rust + Svelte).
 #
 # Deploy:
 #   1) edit WorkingDirectory below to the repo's deploy path
