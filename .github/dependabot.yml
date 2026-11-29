@@ -11,8 +11,8 @@ updates:
     open-pull-requests-limit: 0
     schedule:
       interval: weekly
-  - package-ecosystem: uv
-    directory: /dashboard
+  - package-ecosystem: cargo
+    directory: /dashboard/server
     target-branch: main
     open-pull-requests-limit: 0
     schedule:

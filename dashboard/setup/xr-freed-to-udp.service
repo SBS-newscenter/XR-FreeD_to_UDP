@@ -1,5 +1,5 @@
 # dashboard/setup/xr-freed-to-udp.service
-# systemd unit for the XR FreeD->UDP dashboard (Flask+waitress + Svelte).
+# systemd unit for the XR FreeD->UDP dashboard (Rust + Svelte).
 #
 # Deploy:
 #   1) edit WorkingDirectory below to the repo's deploy path
@@ -7,7 +7,7 @@
 #   3) sudo systemctl daemon-reload && sudo systemctl enable --now xr-freed-to-udp
 # ExecStart calls run.sh (the SSOT) so launch logic lives in exactly one place.
 [Unit]
-Description=XR FreeD->UDP dashboard (Flask+waitress + Svelte)
+Description=XR FreeD->UDP dashboard (Rust + Svelte)
 After=network-online.target
 Wants=network-online.target
 

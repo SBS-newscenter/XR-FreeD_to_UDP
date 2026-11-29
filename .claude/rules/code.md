@@ -106,32 +106,14 @@ its reason beside it, never file-wide.
 - `shellcheck --severity=warning` and `shfmt -i 2 -ci -d` are clean (the
   check); a directive sits on the one line it excuses, with its reason.
 
-## 8. Python
-
-- `uv` owns the environment: `pyproject.toml` names the dependencies, the
-  `dev` group holds `pytest` and `ruff`, `uv.lock` is committed and the
-  check installs from it with `--frozen`. `requires-python` is the floor.
-- `ruff format` is the style and `ruff check` is clean (the check); the
-  rule set is `[tool.ruff.lint] select` in `pyproject.toml`, with
-  `extend-exclude = ["scripts", ".claude"]` for the harness scripts and hooks,
-  which are not the project's Python; a rule is relaxed on the one line with `# noqa: <code>`
-  and its reason beside it, never for the whole tree.
-- A package lives under `src/<name>/` and its tests under `tests/`, run by
-  `pytest` with `pythonpath = ["src"]`; a test touches no network, clock or
-  host it did not inject (`conftest.py` holds the fixtures).
-- A function's signature carries type hints; `except` names the exception
-  it expects, never bare; a path is a `pathlib.Path`; a subprocess is run
-  with an argument list, never a shell string; a secret comes from the
-  environment or a file the deployment owns, never the tree.
-
-## 9. Web (Svelte, Vite)
+## 8. Web (Svelte, Vite)
 
 - `package-lock.json` is committed and the check installs with `npm ci`;
   `npm run build` is clean, and `npm run check` where the project has it.
 - The page is served by the project's own server and reads nothing from
   another box in the browser: the server does, and the page shows.
 
-## 10. This repository
+## 9. This repository
 
 - **The firmware's hot path is the FreeD frame**: nothing on the serial
   console runs in the production build (`DEBUG_SERIAL_MONITOR` is the
@@ -145,10 +127,26 @@ its reason beside it, never file-wide.
   defect, not a default.
 - Pure logic lives in `include/` and is tested with `pio test -e native`;
   what needs the board is tried on a board by the operator.
-- The dashboard's backend reaches the device over UDP from one thread
-  (`udp_bridge.py`) and serves the page with SSE; a route never touches the
-  socket directly. Python: `dashboard/pyproject.toml` pins the ruff rule
-  set; the harness Python is excluded there.
+- The dashboard's backend hears the device over UDP from one thread
+  (`dashboard/server/src/bridge.rs`) and serves the page with SSE; a route
+  never touches the status socket, and asks a device only through `Ask`.
 - `dashboard/setup/run.sh` is the one entry point for systemd, server-manager
-  and a hand start; `install.sh` is `uv sync` plus the frontend build, and
-  is what server-manager's update calls.
+  and a hand start; `install.sh` is the binary's build and the frontend
+  build, and is what server-manager's update calls.
+
+## 10. Rust
+
+- `cargo` owns the build: `Cargo.toml` names the dependencies, `Cargo.lock`
+  is committed, and the check and the server build with `--locked`.
+  `rust-version` is the floor, the toolchain of the host that builds it.
+- `cargo fmt` is the style and `cargo clippy -- -D warnings` is clean (the
+  check); a lint is allowed on the one item with `#[allow(clippy::<lint>)]`
+  and its reason beside it, never for the crate.
+- A dependency is added for what the standard library cannot do, and its
+  line in `Cargo.toml` says what that is.
+- No `unsafe`, and no `unwrap` or `expect` outside tests: a value that may
+  be absent and a call that may fail are handled where they are met, or
+  returned to the caller that can.
+- What reads the clock, the disk or the network takes it as a parameter
+  where a test must stand in for it; a module's tests sit in it, under
+  `#[cfg(test)]`.

@@ -1,29 +1,27 @@
 #!/usr/bin/env bash
 # dashboard/setup/install.sh
-# Run once. Installs backend deps via uv (which also provisions Python 3.14 per
-# .python-version), builds the Svelte frontend, (optionally) adds firewall rules.
-# Linux port of install.ps1.
+# Builds what run.sh starts and what it serves: the Rust binary and the Svelte
+# page. server-manager's update runs it after each pull; a hand run is the
+# first install. It also adds firewall rules where ufw is active.
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(cd "$here/.." && pwd)" # -> dashboard/
 
-command -v uv >/dev/null || {
-  echo "ERROR: 'uv' not found in PATH. Install it first:"
-  echo "  curl -LsSf https://astral.sh/uv/install.sh | sh"
+command -v cargo >/dev/null || {
+  echo "ERROR: 'cargo' not found in PATH. Install Rust first: https://rustup.rs" >&2
   exit 1
 }
 for exe in node npm; do
   command -v "$exe" >/dev/null || {
-    echo "ERROR: '$exe' not found in PATH (needed for the frontend build). Install it and re-run."
+    echo "ERROR: '$exe' not found in PATH (needed for the frontend build). Install it and re-run." >&2
     exit 1
   }
 done
 
-# Backend: uv sync provisions Python 3.14 (.python-version), installs deps, and
-# editable-installs 'backend' so 'python -m backend.app' resolves.
-(cd "$root" && uv sync)
+# Backend: the binary run.sh starts, built from the versions Cargo.lock pins.
+(cd "$root/server" && cargo build --release --locked)
 
-# Frontend: built once; the runtime needs only Python.
+# Frontend: the page the binary serves from frontend/dist.
 (cd "$root/frontend" && npm ci && npm run build)
 
 # Firewall: optional, no-op unless ufw is active (see firewall.sh).
